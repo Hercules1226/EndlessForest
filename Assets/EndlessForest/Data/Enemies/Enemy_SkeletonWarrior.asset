@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5059a696c71188647938f7c2ff3f26b5, type: 3}
+  m_Name: Enemy_SkeletonWarrior
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  displayName: "\uD574\uACE8 \uC804\uC0AC"
+  prefab: {fileID: 3200804555815428199, guid: 42d73a50b3a772943bcb4b5eee86f65d, type: 3}
+  maxHp: 90
+  moveSpeed: 2.4
+  contactDamage: 16
+  knockbackResistance: 0.4
+  hitStunTime: 0.25
+  healDropChance: 0.2
+  firstWave: 5
+  spawnWeight: 0.35
+  weightGrowthPerWave: 0.12

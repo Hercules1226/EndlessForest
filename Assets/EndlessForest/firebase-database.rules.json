@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "leaderboard": {
+      ".read": true,
+      ".indexOn": ["score"],
+      "$playerId": {
+        ".write": "!data.exists() || newData.child('score').val() > data.child('score').val()",
+        ".validate": "newData.hasChildren(['name', 'wave', 'kills', 'time', 'score', 'updatedAt']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 10 && newData.child('wave').isNumber() && newData.child('wave').val() >= 1 && newData.child('wave').val() <= 1000 && newData.child('kills').isNumber() && newData.child('kills').val() >= 0 && newData.child('score').val() === newData.child('wave').val() * 100000 + newData.child('kills').val()"
+      }
+    },
+    "levels": {
+      ".read": true,
+      "$levelId": {
+        ".write": "!data.exists() || (newData.exists() && data.child('authorId').val() === newData.child('authorId').val())",
+        ".validate": "newData.hasChildren(['name', 'authorId', 'updatedAt', 'waves']) && newData.child('name').isString() && newData.child('name').val() === $levelId && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20 && newData.child('authorId').isString() && newData.child('updatedAt').isNumber()",
+        "waves": {
+          "$wave": {
+            "spawns": {
+              "$spawn": {
+                ".validate": "newData.hasChildren(['enemy', 'count']) && newData.child('enemy').isString() && newData.child('count').isNumber() && newData.child('count').val() >= 1 && newData.child('count').val() <= 200"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Enemy_Slime
+  m_Controller: {fileID: 9100000, guid: c62e23e55e608b54c8d864e6f9fe3efa, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -5624545281902316504, guid: ead0d761161a968439a62f9d20da2b2f, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: a3010b0fc7044499ad34afdf5326f623, type: 3}
+  - m_OriginalClip: {fileID: -1923750366902163184, guid: ead0d761161a968439a62f9d20da2b2f, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 35bb20ecf5de4fdd8dcd8e28e4053f3d, type: 3}
+  - m_OriginalClip: {fileID: 2825485217256495706, guid: ead0d761161a968439a62f9d20da2b2f, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 08c3544f7f1144268bcc2a28cb6209e7, type: 3}
+  - m_OriginalClip: {fileID: 6802492928670190411, guid: ead0d761161a968439a62f9d20da2b2f, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: a3010b0fc7044499ad34afdf5326f623, type: 3}
+  - m_OriginalClip: {fileID: 3543698089625107784, guid: 65d063491df61ae46b47473004b67e98, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 373e018c84074eaca27e94e2b90039bb, type: 3}
+  - m_OriginalClip: {fileID: 4043807988371827432, guid: 62c21c472e1df2146bf50b017fb225ea, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: b2c5dad1c2b246f48024751ad65ef02b, type: 3}

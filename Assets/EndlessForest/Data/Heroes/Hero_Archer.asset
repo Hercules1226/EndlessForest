@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 280e27d522bd1cb4cbb4bb9f07dc62f7, type: 3}
+  m_Name: Hero_Archer
+  m_EditorClassIdentifier: Assembly-CSharp::HeroData
+  displayName: "\uAD81\uC218"
+  description: "\uB9C8\uC6B0\uC2A4 \uBC29\uD5A5\uC73C\uB85C \uD654\uC0B4\uC744 \uC3E9\uB2C8\uB2E4.\n\uBC1C\uC774
+    \uAC00\uC7A5 \uBE68\uB77C\uC694."
+  prefab: {fileID: 906013930324980080, guid: bb7bcbd775c45914ea828bac4c061e6a, type: 3}
+  themeColor: {r: 0.4862745, g: 0.8392157, b: 0.47843137, a: 1}
+  maxHp: 100
+  moveSpeed: 5.8
+  attackType: 1
+  damage: 12
+  attackRange: 11
+  attackCooldown: 0.6
+  meleeArc: 150
+  knockbackForce: 3
+  attackAnimSpeed: 2.2
+  attackHitDelay: 0.18
+  attackActiveTime: 0.3
+  projectilePrefab: {fileID: 6898881850397831933, guid: 0d4da54a80406894b849c62230fc9ee5, type: 3}
+  projectileSpeed: 20
+  aoeRadius: 0

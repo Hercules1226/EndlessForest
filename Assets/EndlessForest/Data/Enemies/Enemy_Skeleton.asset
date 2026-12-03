@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5059a696c71188647938f7c2ff3f26b5, type: 3}
+  m_Name: Enemy_Skeleton
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  displayName: "\uD574\uACE8 \uBCD1\uC0AC"
+  prefab: {fileID: 5578332920021749779, guid: 9c0e1c82577f5cc42a3ca4e9848fa101, type: 3}
+  maxHp: 45
+  moveSpeed: 2.8
+  contactDamage: 12
+  knockbackResistance: 0.1
+  hitStunTime: 0.35
+  healDropChance: 0.12
+  firstWave: 3
+  spawnWeight: 0.5
+  weightGrowthPerWave: 0.15

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 280e27d522bd1cb4cbb4bb9f07dc62f7, type: 3}
+  m_Name: Hero_Warrior
+  m_EditorClassIdentifier: Assembly-CSharp::HeroData
+  displayName: "\uC804\uC0AC"
+  description: "\uC624\uB978\uCABD \uBCA0\uAE30 \u2192 \uC67C\uCABD \uBCA0\uAE30
+    \u2192 \uB0B4\uB824\uCC0D\uAE30\n3\uB2E8 \uCF64\uBCF4\uB85C \uC2F8\uC6B0\uB294
+    \uADFC\uC811 \uC601\uC6C5\uC774\uC5D0\uC694."
+  prefab: {fileID: 7500264743701930160, guid: b0001cf93f2398c4595edacafe356608, type: 3}
+  themeColor: {r: 0.49803922, g: 0.65882355, b: 1, a: 1}
+  maxHp: 160
+  moveSpeed: 5
+  attackType: 0
+  damage: 15
+  attackRange: 2.4
+  attackCooldown: 0.8
+  meleeArc: 150
+  knockbackForce: 7
+  attackAnimSpeed: 1.6
+  attackHitDelay: 0.08
+  attackActiveTime: 0.3
+  combo:
+  - name: "1\uD0C0 \uC624\uB978\uCABD \uBCA0\uAE30"
+    damageMultiplier: 1
+    knockbackMultiplier: 0.35
+    animSpeed: 1.7
+    hitDelay: 0.3
+    activeTime: 0.12
+    recovery: 0.46
+    lunge: 0.15
+    trailColor: {r: 0.6, g: 0.8, b: 1, a: 1}
+    cameraShake: 0
+  - name: "2\uD0C0 \uC67C\uCABD \uBCA0\uAE30"
+    damageMultiplier: 1
+    knockbackMultiplier: 0.4
+    animSpeed: 1.6
+    hitDelay: 0.13
+    activeTime: 0.13
+    recovery: 0.42
+    lunge: 0.2
+    trailColor: {r: 0.6, g: 0.8, b: 1, a: 1}
+    cameraShake: 0
+  - name: "3\uD0C0 \uB0B4\uB824\uCC0D\uAE30"
+    damageMultiplier: 1.8
+    knockbackMultiplier: 1.1
+    animSpeed: 1.2
+    hitDelay: 0.57
+    activeTime: 0.13
+    recovery: 1
+    lunge: 0.35
+    trailColor: {r: 1, g: 0.82, b: 0.35, a: 1}
+    cameraShake: 0.08
+  comboWindow: 0.45
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 12
+  aoeRadius: 0
