@@ -101592,6 +101592,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a093c47871c8c1842bb25ae88013616b, type: 2}
   - {fileID: 11400000, guid: 02638519229b722419a6ff3a9ba7b1be, type: 2}
   - {fileID: 11400000, guid: 05bda8df767a7aa47af486a231d2574f, type: 2}
+  - {fileID: 11400000, guid: 4c5f7ba9fc14d0648ba0c2b3ed9b9700, type: 2}
   baseCount: 6
   countPerWave: 3
   hpGrowthPerWave: 0.15
@@ -101601,6 +101602,12 @@ MonoBehaviour:
   spawnRadius: 14
   arenaHalfSize: 23
   breakTime: 3
+  bossData: {fileID: 0}
+  bossEvery: 10
+  bossScale: 2
+  bossHpGrowthPerAppearance: 0.5
+  bossWaveMinionRatio: 0.5
+  bossSpawnDelay: 1.5
 --- !u!114 &1770408302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -101661,6 +101668,22 @@ MonoBehaviour:
   critMultiplier: 2
   critBaseCost: 1
   critCostStep: 1
+  cooldownReductionPerLevel: 0.07
+  cooldownMaxLevel: 7
+  minCooldownMultiplier: 0.4
+  cooldownBaseCost: 2
+  cooldownCostStep: 1
+  maxHpPerLevel: 0.15
+  maxHpMaxLevel: 10
+  maxHpBaseCost: 1
+  maxHpCostStep: 1
+  goldenHeartCost: 8
+  goldenHeartCostStep: 4
+  goldenHeartMaxHold: 1
+  reviveHealPercent: 0.5
+  reviveInvulnTime: 2.5
+  reviveKnockbackRadius: 5
+  reviveKnockbackForce: 12
 --- !u!1 &1770470750
 GameObject:
   m_ObjectHideFlags: 0

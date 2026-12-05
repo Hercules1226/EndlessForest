@@ -10,9 +10,12 @@ public class Projectile : MonoBehaviour
     float remaining, damage, speed, aoeRadius, knockback;
     Color effectColor;
     bool launched;
+    int pierceLeft;   // 앞으로 더 꿰뚫을 수 있는 적 수
+    readonly HashSet<Enemy> alreadyHit = new HashSet<Enemy>();   // 같은 적을 두 번 맞히지 않도록
 
-    public void Launch(Vector3 direction, float maxDistance, float damage, float speed, float aoeRadius, float knockback, Color effectColor)
+    public void Launch(Vector3 direction, float maxDistance, float damage, float speed, float aoeRadius, float knockback, Color effectColor, int pierceCount = 0)
     {
+        pierceLeft = pierceCount;
         this.direction = direction.normalized;
         remaining = maxDistance;
         this.damage = damage;
@@ -46,6 +49,7 @@ public class Projectile : MonoBehaviour
     {
         foreach (var e in Enemy.All)
         {
+            if (alreadyHit.Contains(e)) continue;
             Vector3 d = e.transform.position - transform.position;
             d.y = 0f;
             if (d.magnitude <= hitRadius + e.BodyRadius) return e;
@@ -70,8 +74,10 @@ public class Projectile : MonoBehaviour
         }
         else if (direct != null)
         {
-            // 화살: 날아가던 방향으로 밀어냄
+            // 화살: 날아가던 방향으로 밀어냄. 관통이 남아 있으면 계속 날아감
+            alreadyHit.Add(direct);
             direct.TakeHit(damage, direction, knockback);
+            if (pierceLeft-- > 0) return;
         }
         Destroy(gameObject);
     }

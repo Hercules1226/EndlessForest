@@ -302,6 +302,6 @@ public class PlayerController : MonoBehaviour
             distance = Mathf.Clamp(flat.magnitude, 1f, Data.attackRange);
         }
         GameObject go = Instantiate(Data.projectilePrefab, spawnPos, Quaternion.LookRotation(dir));
-        go.GetComponent<Projectile>().Launch(dir, distance, Data.damage, Data.projectileSpeed, Data.aoeRadius, Data.knockbackForce, Data.themeColor);
+        go.GetComponent<Projectile>().Launch(dir, distance, Data.damage, Data.projectileSpeed, Data.aoeRadius, Data.knockbackForce, Data.themeColor, Data.pierceCount);
     }
 }

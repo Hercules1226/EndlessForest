@@ -43,6 +43,7 @@ public class HeroData : ScriptableObject
     public GameObject projectilePrefab;
     public float projectileSpeed = 12f;
     [Tooltip("0보다 크면 클릭한 지점에서 터지며 주변에 범위 피해")] public float aoeRadius = 0f;
+    [Tooltip("화살이 꿰뚫고 지나갈 수 있는 적 수 (0 = 첫 번째 적에서 멈춤)")] public int pierceCount = 0;
 }
 
 // 콤보 한 단계의 설정값

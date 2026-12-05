@@ -149,6 +149,7 @@ public class GameManager : MonoBehaviour
         WaveManager.Instance.Stop();
         foreach (var e in FindObjectsByType<Enemy>()) Destroy(e.gameObject);
         foreach (var p in FindObjectsByType<Projectile>()) Destroy(p.gameObject);
+        foreach (var p in FindObjectsByType<EnemyProjectile>()) Destroy(p.gameObject);
         foreach (var h in FindObjectsByType<HealthPickup>()) Destroy(h.gameObject);
         Enemy.All.Clear();
         if (player != null) Destroy(player.gameObject);

@@ -29,6 +29,8 @@ public class Enemy : MonoBehaviour
     public bool HoldMovement { get; set; }
 
     public bool SpawnFinished => spawnTimer <= 0f;
+    // 넉백으로 밀리는 중이거나 경직 중인지 (원거리 몬스터가 조준을 끊을 때 씀)
+    public bool IsStunned => knockVelocity.magnitude > stunSpeed || stunTimer > 0f;
     public float MoveSpeed => moveSpeed;
 
     float moveSpeed;

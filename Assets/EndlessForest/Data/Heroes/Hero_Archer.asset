@@ -17,17 +17,24 @@ MonoBehaviour:
     \uAC00\uC7A5 \uBE68\uB77C\uC694."
   prefab: {fileID: 906013930324980080, guid: bb7bcbd775c45914ea828bac4c061e6a, type: 3}
   themeColor: {r: 0.4862745, g: 0.8392157, b: 0.47843137, a: 1}
-  maxHp: 100
+  maxHp: 110
   moveSpeed: 5.8
+  dashDistance: 4
+  dashDuration: 0.18
+  dashCooldown: 0.8
+  dashInvincible: 1
   attackType: 1
-  damage: 12
+  damage: 15
   attackRange: 11
-  attackCooldown: 0.6
+  attackCooldown: 0.5
   meleeArc: 150
-  knockbackForce: 3
+  knockbackForce: 5
   attackAnimSpeed: 2.2
   attackHitDelay: 0.18
   attackActiveTime: 0.3
+  combo: []
+  comboWindow: 0.5
   projectilePrefab: {fileID: 6898881850397831933, guid: 0d4da54a80406894b849c62230fc9ee5, type: 3}
   projectileSpeed: 20
   aoeRadius: 0
+  pierceCount: 1
