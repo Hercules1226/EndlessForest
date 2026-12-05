@@ -2,7 +2,7 @@
 
 // 몬스터가 떨어뜨리는 하트
 // 플레이어가 가까이 오면 끌려와서 하트 1개가 쌓이고, 오래 두면 깜빡이다 사라짐
-// 모은 하트는 HeartUpgrades에서 회복(H)이나 업그레이드(1, 2)에 씀
+// 모은 하트는 HeartUpgrades에서 회복(H)이나 업그레이드(1~5)에 씀
 public class HealthPickup : MonoBehaviour
 {
     [Tooltip("주웠을 때 얻는 하트 수")] public int hearts = 1;

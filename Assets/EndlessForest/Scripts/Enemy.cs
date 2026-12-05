@@ -80,12 +80,7 @@ public class Enemy : MonoBehaviour
     public void TakeHit(float damage, Vector3 direction, float force)
     {
         if (dead) return;
-        direction.y = 0f;
-        if (direction.sqrMagnitude < 0.0001f) direction = -transform.forward;
-        float resist = Data != null ? Data.knockbackResistance : 0f;
-        knockVelocity = direction.normalized * force * (1f - resist);
-        stunTimer = Data != null ? Data.hitStunTime : 0.3f;
-        attackTimer = Mathf.Max(attackTimer, stunTimer + 0.2f); // 경직이 풀리자마자 바로 때리지 않도록
+        Knockback(direction, force);
 
         // 하트 업그레이드: 공격력 배율 + 치명타 (맞는 몬스터마다 따로 굴림)
         bool critical = false;
@@ -97,6 +92,18 @@ public class Enemy : MonoBehaviour
             DamagePopup.Spawn(transform.position + Vector3.up * (bodyHeight + 0.6f), damage, true);
         }
         Health.TakeDamage(damage);
+    }
+
+    // 피해 없이 밀쳐내고 잠깐 경직시키기 (황금 하트 부활 충격파 등)
+    public void Knockback(Vector3 direction, float force)
+    {
+        if (dead) return;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) direction = -transform.forward;
+        float resist = Data != null ? Data.knockbackResistance : 0f;
+        knockVelocity = direction.normalized * force * (1f - resist);
+        stunTimer = Data != null ? Data.hitStunTime : 0.3f;
+        attackTimer = Mathf.Max(attackTimer, stunTimer + 0.2f); // 경직이 풀리자마자 바로 때리지 않도록
     }
 
     void Update()

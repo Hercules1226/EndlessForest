@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 게임 화면 아래쪽의 하트 / 회복 / 업그레이드 바
-// [♥ 3]  [H 회복]  [1 공격력]  [2 치명타]  [3 쿨다운]   ← 키보드나 클릭으로 사용
+// [♥ 3]  [H 회복]  [1 공격력]  [2 치명타]  [3 쿨다운]  [4 체력]  [5 황금 하트]   ← 키보드나 클릭으로 사용
 // 기존 HUD 스타일(반투명 검은 상자 + 흰 글자)에 맞춰 실행 시 코드로 만듦
 public class UpgradeUI : MonoBehaviour
 {
@@ -15,8 +15,9 @@ public class UpgradeUI : MonoBehaviour
     static readonly Color HeartColor = new Color(1f, 0.4f, 0.5f);
     static readonly Color NoHeartColor = new Color(1f, 1f, 1f, 0.4f);
     static readonly Color FlashColor = new Color(1f, 0.784f, 0.361f, 0.75f);
+    static readonly Color GoldColor = new Color(1f, 0.84f, 0.25f);
 
-    const float BoxHeight = 112f, SlotWidth = 270f, HeartBoxWidth = 190f, Gap = 14f;
+    const float BoxHeight = 112f, SlotWidth = 250f, HeartBoxWidth = 190f, Gap = 12f;
 
     class Slot
     {
@@ -28,8 +29,10 @@ public class UpgradeUI : MonoBehaviour
     Font font;
     RectTransform bar;
     Text heartCount, toast;
-    Slot healSlot, damageSlot, critSlot, cooldownSlot;
-    float heartPulse, toastTimer;
+    Slot healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot;
+    Slot[] slots;                 // OnSpent 번호 순서 (0 = 회복 ... 5 = 황금 하트)
+    Image reviveFlash;            // 황금 하트가 깨질 때 화면 전체가 금빛으로 번쩍
+    float heartPulse, toastTimer, reviveFlashTimer;
     int lastHearts;
 
     void Awake()
@@ -46,6 +49,7 @@ public class UpgradeUI : MonoBehaviour
         upgrades.OnChanged += Refresh;
         upgrades.OnMessage += ShowToast;
         upgrades.OnSpent += Flash;
+        upgrades.OnGoldenHeartUsed += PlayReviveFlash;
     }
 
     void OnDisable()
@@ -54,6 +58,7 @@ public class UpgradeUI : MonoBehaviour
         upgrades.OnChanged -= Refresh;
         upgrades.OnMessage -= ShowToast;
         upgrades.OnSpent -= Flash;
+        upgrades.OnGoldenHeartUsed -= PlayReviveFlash;
     }
 
     void Start() { Refresh(); }
@@ -92,12 +97,24 @@ public class UpgradeUI : MonoBehaviour
             ? "-" + Pct(cdNow) + " (최대)"
             : "-" + Pct(cdNow) + " → -" + Pct(cdNext);
         SetCost(cooldownSlot, upgrades.CooldownCost, upgrades.CooldownMaxed);
+
+        float hpNow = upgrades.MaxHpMultiplier - 1f;
+        maxHpSlot.title.text = Key("4") + " 체력 Lv." + upgrades.MaxHpLevel;
+        maxHpSlot.effect.text = upgrades.MaxHpMaxed
+            ? "+" + Pct(hpNow) + " (최대)"
+            : "+" + Pct(hpNow) + " → +" + Pct(hpNow + upgrades.maxHpPerLevel);
+        SetCost(maxHpSlot, upgrades.MaxHpCost, upgrades.MaxHpMaxed);
+
+        goldenSlot.title.text = Key("5") + " <color=#FFD640>황금 하트</color>";
+        goldenSlot.effect.text = "보유 " + upgrades.GoldenHearts + "/" + upgrades.goldenHeartMaxHold
+            + (upgrades.GoldenHearts > 0 ? "  <color=#FFD640>♥</color>" : "");
+        SetCost(goldenSlot, upgrades.GoldenHeartPrice, upgrades.GoldenHeartFull, "보유중");
     }
 
-    void SetCost(Slot slot, int cost, bool maxed)
+    void SetCost(Slot slot, int cost, bool maxed, string maxLabel = "MAX")
     {
         bool affordable = !maxed && upgrades.Hearts >= cost;
-        slot.cost.text = maxed ? "MAX" : "♥ " + cost;
+        slot.cost.text = maxed ? maxLabel : "♥ " + cost;
         slot.cost.color = maxed ? KeyColor : affordable ? HeartColor : NoHeartColor;
         slot.box.color = affordable || maxed ? BoxColor : BoxDisabled;
         slot.title.color = slot.effect.color = new Color(1f, 1f, 1f, affordable || maxed ? 1f : 0.55f);
@@ -114,8 +131,13 @@ public class UpgradeUI : MonoBehaviour
 
     void Flash(int index)
     {
-        Slot s = index == 0 ? healSlot : index == 1 ? damageSlot : index == 2 ? critSlot : cooldownSlot;
-        s.flash = 1f;
+        if (index >= 0 && index < slots.Length) slots[index].flash = 1f;
+    }
+
+    void PlayReviveFlash()
+    {
+        reviveFlashTimer = 1f;
+        goldenSlot.flash = 1f;
     }
 
     void Update()
@@ -124,7 +146,7 @@ public class UpgradeUI : MonoBehaviour
         heartPulse = Mathf.Max(0f, heartPulse - Time.deltaTime * 4f);
         heartCount.rectTransform.localScale = Vector3.one * (1f + 0.35f * heartPulse);
 
-        foreach (var s in new[] { healSlot, damageSlot, critSlot, cooldownSlot })
+        foreach (var s in slots)
         {
             if (s.flash <= 0f) continue;
             s.flash = Mathf.Max(0f, s.flash - Time.deltaTime * 3f);
@@ -139,13 +161,29 @@ public class UpgradeUI : MonoBehaviour
             c.a = Mathf.Clamp01(toastTimer / 0.4f);
             toast.color = c;
         }
+
+        if (reviveFlashTimer > 0f)
+        {
+            reviveFlashTimer = Mathf.Max(0f, reviveFlashTimer - Time.deltaTime * 1.5f);
+            Color c = GoldColor;
+            c.a = 0.55f * reviveFlashTimer * reviveFlashTimer;
+            reviveFlash.color = c;
+        }
     }
 
     // ---------- UI 만들기 ----------
 
     void Build()
     {
-        float totalWidth = HeartBoxWidth + SlotWidth * 4f + Gap * 4f;
+        float totalWidth = HeartBoxWidth + SlotWidth * 6f + Gap * 6f;
+
+        // 황금 하트 부활 연출용 화면 덮개 (평소엔 투명, 클릭을 막지 않음)
+        reviveFlash = MakeImage("ReviveFlash", ui.hudPanel.transform, new Color(GoldColor.r, GoldColor.g, GoldColor.b, 0f));
+        reviveFlash.raycastTarget = false;
+        var flashRt = reviveFlash.rectTransform;
+        flashRt.anchorMin = Vector2.zero;
+        flashRt.anchorMax = Vector2.one;
+        flashRt.offsetMin = flashRt.offsetMax = Vector2.zero;
 
         bar = new GameObject("UpgradeBar", typeof(RectTransform)).GetComponent<RectTransform>();
         bar.SetParent(ui.hudPanel.transform, false);
@@ -166,7 +204,10 @@ public class UpgradeUI : MonoBehaviour
         healSlot = MakeSlot("Heal", x, () => upgrades.TryHeal()); x += SlotWidth + Gap;
         damageSlot = MakeSlot("Damage", x, () => upgrades.TryUpgradeDamage()); x += SlotWidth + Gap;
         critSlot = MakeSlot("Crit", x, () => upgrades.TryUpgradeCrit()); x += SlotWidth + Gap;
-        cooldownSlot = MakeSlot("Cooldown", x, () => upgrades.TryUpgradeCooldown());
+        cooldownSlot = MakeSlot("Cooldown", x, () => upgrades.TryUpgradeCooldown()); x += SlotWidth + Gap;
+        maxHpSlot = MakeSlot("MaxHp", x, () => upgrades.TryUpgradeMaxHp()); x += SlotWidth + Gap;
+        goldenSlot = MakeSlot("GoldenHeart", x, () => upgrades.TryBuyGoldenHeart());
+        slots = new[] { healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot };
 
         // 알림 (바 위쪽)
         toast = MakeText("Toast", bar, "", 30, Color.white, TextAnchor.MiddleCenter);
@@ -186,7 +227,7 @@ public class UpgradeUI : MonoBehaviour
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(onClick);
 
-        s.title = MakeText("Title", s.box.transform, "", 30, Color.white, TextAnchor.MiddleLeft);
+        s.title = MakeText("Title", s.box.transform, "", 28, Color.white, TextAnchor.MiddleLeft);
         Place(s.title.rectTransform, new Vector2(0f, 1f), new Vector2(SlotWidth / 2f, -24f), new Vector2(SlotWidth - 32f, 40f));
         s.effect = MakeText("Effect", s.box.transform, "", 24, Color.white, TextAnchor.MiddleLeft);
         Place(s.effect.rectTransform, new Vector2(0f, 0f), new Vector2(SlotWidth / 2f - 30f, 26f), new Vector2(SlotWidth - 92f, 34f));
