@@ -395,17 +395,20 @@ public class SecretDash : MonoBehaviour
         go.name = "Block";
         Destroy(go.GetComponent<Collider>());
         go.transform.SetParent(root.transform, false);
-        go.transform.position = W((xMin + xMax) * 0.5f, top - thickness * 0.5f);
-        go.transform.localScale = new Vector3(xMax - xMin, thickness, 2f);
+        // 파란 몸통은 흰 줄 바로 아래에서 끝냄 (두 윗면이 같은 높이에 겹치면 화면에서 지글지글 깜빡임)
+        const float strip = 0.1f;
+        float body = thickness - strip;
+        go.transform.position = W((xMin + xMax) * 0.5f, top - strip - body * 0.5f);
+        go.transform.localScale = new Vector3(xMax - xMin, body, 2f);
         go.GetComponent<Renderer>().sharedMaterial = Mat(color);
         solids.Add(new Bounds(new Vector3((xMin + xMax) * 0.5f, top - thickness * 0.5f, 0f), new Vector3(xMax - xMin, thickness, 1f)));
 
-        // 윗면 테두리 (밝은 줄)
+        // 윗면 테두리 (밝은 줄): 몸통보다 살짝 크게 해서 옆면·앞면도 겹치지 않게
         var edge = GameObject.CreatePrimitive(PrimitiveType.Cube);
         Destroy(edge.GetComponent<Collider>());
         edge.transform.SetParent(root.transform, false);
-        edge.transform.position = W((xMin + xMax) * 0.5f, top - 0.04f);
-        edge.transform.localScale = new Vector3(xMax - xMin + 0.02f, 0.08f, 2.02f);
+        edge.transform.position = W((xMin + xMax) * 0.5f, top - strip * 0.5f);
+        edge.transform.localScale = new Vector3(xMax - xMin + 0.06f, strip, 2.06f);
         edge.GetComponent<Renderer>().sharedMaterial = Mat(Color.white, true);
     }
 
