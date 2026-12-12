@@ -59,6 +59,8 @@ public class PlayerController : MonoBehaviour
         Health.Init(data.maxHp * (upgrades != null ? upgrades.MaxHpMultiplier : 1f)); // 최대 체력 업그레이드 반영
         // 쓰러지기 직전에 황금 하트가 있으면 대신 깨지면서 살려 줌
         Health.DeathSaver = () => HeartUpgrades.Instance != null && HeartUpgrades.Instance.TryRevive(Health);
+        // 방어구 업그레이드만큼 받는 피해를 줄임
+        Health.DamageModifier = amount => HeartUpgrades.Instance != null ? amount * HeartUpgrades.Instance.ArmorMultiplier : amount;
     }
 
     bool Animated => anim != null && anim.HasAnimator;

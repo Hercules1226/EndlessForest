@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 게임 화면 아래쪽의 하트 / 회복 / 업그레이드 바
-// [♥ 3]  [H 회복]  [1 공격력]  [2 치명타]  [3 쿨다운]  [4 체력]  [5 황금 하트]   ← 키보드나 클릭으로 사용
+// [♥ 3]  [H 회복]  [1 공격력]  [2 치명타]  [3 쿨다운]  [4 체력]  [5 황금 하트]  [6 방어구]   ← 키보드나 클릭으로 사용
 // 기존 HUD 스타일(반투명 검은 상자 + 흰 글자)에 맞춰 실행 시 코드로 만듦
 public class UpgradeUI : MonoBehaviour
 {
@@ -17,7 +17,7 @@ public class UpgradeUI : MonoBehaviour
     static readonly Color FlashColor = new Color(1f, 0.784f, 0.361f, 0.75f);
     static readonly Color GoldColor = new Color(1f, 0.84f, 0.25f);
 
-    const float BoxHeight = 112f, SlotWidth = 250f, HeartBoxWidth = 190f, Gap = 12f;
+    const float BoxHeight = 112f, SlotWidth = 230f, HeartBoxWidth = 160f, Gap = 10f; // 7칸 + 하트 상자가 1920 기준 화면에 들어가도록
 
     class Slot
     {
@@ -29,8 +29,8 @@ public class UpgradeUI : MonoBehaviour
     Font font;
     RectTransform bar;
     Text heartCount, toast;
-    Slot healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot;
-    Slot[] slots;                 // OnSpent 번호 순서 (0 = 회복 ... 5 = 황금 하트)
+    Slot healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot, armorSlot;
+    Slot[] slots;                 // OnSpent 번호 순서 (0 = 회복 ... 5 = 황금 하트, 6 = 방어구)
     Image reviveFlash;            // 황금 하트가 깨질 때 화면 전체가 금빛으로 번쩍
     float heartPulse, toastTimer, reviveFlashTimer;
     int lastHearts;
@@ -109,6 +109,14 @@ public class UpgradeUI : MonoBehaviour
         goldenSlot.effect.text = "보유 " + upgrades.GoldenHearts + "/" + upgrades.goldenHeartMaxHold
             + (upgrades.GoldenHearts > 0 ? "  <color=#FFD640>♥</color>" : "");
         SetCost(goldenSlot, upgrades.GoldenHeartPrice, upgrades.GoldenHeartFull, "보유중");
+
+        float armorNow = 1f - upgrades.ArmorMultiplier;
+        float armorNext = 1f - upgrades.ArmorMultiplierAt(upgrades.ArmorLevel + 1);
+        armorSlot.title.text = Key("6") + " 방어구 Lv." + upgrades.ArmorLevel;
+        armorSlot.effect.text = upgrades.ArmorMaxed
+            ? "피해 -" + Pct(armorNow) + " (최대)"
+            : "피해 -" + Pct(armorNow) + " → -" + Pct(armorNext);
+        SetCost(armorSlot, upgrades.ArmorCost, upgrades.ArmorMaxed);
     }
 
     void SetCost(Slot slot, int cost, bool maxed, string maxLabel = "MAX")
@@ -175,7 +183,7 @@ public class UpgradeUI : MonoBehaviour
 
     void Build()
     {
-        float totalWidth = HeartBoxWidth + SlotWidth * 6f + Gap * 6f;
+        float totalWidth = HeartBoxWidth + SlotWidth * 7f + Gap * 7f;
 
         // 황금 하트 부활 연출용 화면 덮개 (평소엔 투명, 클릭을 막지 않음)
         reviveFlash = MakeImage("ReviveFlash", ui.hudPanel.transform, new Color(GoldColor.r, GoldColor.g, GoldColor.b, 0f));
@@ -206,8 +214,9 @@ public class UpgradeUI : MonoBehaviour
         critSlot = MakeSlot("Crit", x, () => upgrades.TryUpgradeCrit()); x += SlotWidth + Gap;
         cooldownSlot = MakeSlot("Cooldown", x, () => upgrades.TryUpgradeCooldown()); x += SlotWidth + Gap;
         maxHpSlot = MakeSlot("MaxHp", x, () => upgrades.TryUpgradeMaxHp()); x += SlotWidth + Gap;
-        goldenSlot = MakeSlot("GoldenHeart", x, () => upgrades.TryBuyGoldenHeart());
-        slots = new[] { healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot };
+        goldenSlot = MakeSlot("GoldenHeart", x, () => upgrades.TryBuyGoldenHeart()); x += SlotWidth + Gap;
+        armorSlot = MakeSlot("Armor", x, () => upgrades.TryUpgradeArmor());
+        slots = new[] { healSlot, damageSlot, critSlot, cooldownSlot, maxHpSlot, goldenSlot, armorSlot };
 
         // 알림 (바 위쪽)
         toast = MakeText("Toast", bar, "", 30, Color.white, TextAnchor.MiddleCenter);
@@ -227,7 +236,7 @@ public class UpgradeUI : MonoBehaviour
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(onClick);
 
-        s.title = MakeText("Title", s.box.transform, "", 28, Color.white, TextAnchor.MiddleLeft);
+        s.title = MakeText("Title", s.box.transform, "", 26, Color.white, TextAnchor.MiddleLeft);
         Place(s.title.rectTransform, new Vector2(0f, 1f), new Vector2(SlotWidth / 2f, -24f), new Vector2(SlotWidth - 32f, 40f));
         s.effect = MakeText("Effect", s.box.transform, "", 24, Color.white, TextAnchor.MiddleLeft);
         Place(s.effect.rectTransform, new Vector2(0f, 0f), new Vector2(SlotWidth / 2f - 30f, 26f), new Vector2(SlotWidth - 92f, 34f));

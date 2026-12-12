@@ -32,6 +32,9 @@ public class Health : MonoBehaviour
     // 살려 줄 때는 이 안에서 Heal 등으로 체력을 채워 줘야 함
     public Func<bool> DeathSaver;
 
+    // 받는 피해를 바꿈 (방어구 업그레이드 등). 들어온 피해를 받아 실제로 받을 피해를 돌려줌
+    public Func<float, float> DamageModifier;
+
     public event Action<float, float> OnChanged; // (현재 체력, 최대 체력)
     public event Action OnDeath;
 
@@ -68,6 +71,7 @@ public class Health : MonoBehaviour
     public void TakeDamage(float amount, DamageInfo info)
     {
         if (IsDead || IsInvulnerable) return;
+        if (DamageModifier != null) amount = Mathf.Max(0f, DamageModifier(amount));
         LastHit = info;
         LastHitAmount = amount;
         LastHitHpBefore = CurrentHp;

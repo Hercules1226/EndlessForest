@@ -10,6 +10,7 @@ using Random = UnityEngine.Random;
 // - 3 : 공격 쿨다운 감소 (공격 속도) 업그레이드
 // - 4 : 최대 체력 업그레이드
 // - 5 : 황금 하트 구매 (죽을 만큼 맞으면 한 번 대신 깨지면서 살려 줌)
+// - 6 : 방어구 업그레이드 (받는 피해 감소)
 // 하트와 업그레이드는 한 판이 끝나면 초기화됨
 public class HeartUpgrades : MonoBehaviour
 {
@@ -58,6 +59,13 @@ public class HeartUpgrades : MonoBehaviour
     [Tooltip("되살아날 때 주변 몬스터를 밀쳐내는 반경 (0이면 안 밀침)")] public float reviveKnockbackRadius = 5f;
     public float reviveKnockbackForce = 12f;
 
+    [Header("방어구 업그레이드 (6)")]
+    [Tooltip("레벨마다 줄어드는 받는 피해 (0.06 = -6%)")] [Range(0f, 0.5f)] public float armorReductionPerLevel = 0.06f;
+    public int armorMaxLevel = 8;
+    [Tooltip("받는 피해가 이 배율 밑으로는 내려가지 않음 (0.5 = 원래의 50%)")] [Range(0.1f, 1f)] public float minDamageTakenMultiplier = 0.5f;
+    public int armorBaseCost = 2;
+    public int armorCostStep = 1;
+
     public int Hearts { get; private set; }
     public int DamageLevel { get; private set; }
     public int CritLevel { get; private set; }
@@ -65,6 +73,7 @@ public class HeartUpgrades : MonoBehaviour
     public int MaxHpLevel { get; private set; }
     public int GoldenHearts { get; private set; }
     public int GoldenHeartsBought { get; private set; }
+    public int ArmorLevel { get; private set; }
 
     public float DamageMultiplier => 1f + damagePerLevel * DamageLevel;
     public float CritChance => Mathf.Clamp01(baseCritChance + critChancePerLevel * CritLevel);
@@ -84,9 +93,15 @@ public class HeartUpgrades : MonoBehaviour
     public int GoldenHeartPrice => goldenHeartCost + goldenHeartCostStep * GoldenHeartsBought;
     public bool GoldenHeartFull => GoldenHearts >= goldenHeartMaxHold;
 
+    // 받는 피해에 곱하는 값 (1 = 그대로, 0.7 = 30% 감소)
+    public float ArmorMultiplier => ArmorMultiplierAt(ArmorLevel);
+    public float ArmorMultiplierAt(int level) => Mathf.Max(minDamageTakenMultiplier, 1f - armorReductionPerLevel * level);
+    public int ArmorCost => armorBaseCost + armorCostStep * ArmorLevel;
+    public bool ArmorMaxed => ArmorLevel >= armorMaxLevel || ArmorMultiplierAt(ArmorLevel + 1) >= ArmorMultiplier;
+
     public event Action OnChanged;          // 하트 수나 레벨이 바뀜 → UI 갱신
     public event Action<string> OnMessage;  // "하트가 부족해요" 같은 알림
-    public event Action<int> OnSpent;       // 0 = 회복, 1 = 공격력, 2 = 치명타, 3 = 쿨다운, 4 = 최대 체력, 5 = 황금 하트 (버튼 반짝임용)
+    public event Action<int> OnSpent;       // 0 = 회복, 1 = 공격력, 2 = 치명타, 3 = 쿨다운, 4 = 최대 체력, 5 = 황금 하트, 6 = 방어구 (버튼 반짝임용)
     public event Action OnGoldenHeartUsed;  // 황금 하트가 깨지며 살려 줌 (화면 연출용)
 
     void Awake() { Instance = this; }
@@ -101,6 +116,7 @@ public class HeartUpgrades : MonoBehaviour
         MaxHpLevel = 0;
         GoldenHearts = 0;
         GoldenHeartsBought = 0;
+        ArmorLevel = 0;
         OnChanged?.Invoke();
     }
 
@@ -121,6 +137,7 @@ public class HeartUpgrades : MonoBehaviour
         if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) TryUpgradeCooldown();
         if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) TryUpgradeMaxHp();
         if (kb.digit5Key.wasPressedThisFrame || kb.numpad5Key.wasPressedThisFrame) TryBuyGoldenHeart();
+        if (kb.digit6Key.wasPressedThisFrame || kb.numpad6Key.wasPressedThisFrame) TryUpgradeArmor();
     }
 
     // ---------- 하트 쓰기 ----------
@@ -195,6 +212,19 @@ public class HeartUpgrades : MonoBehaviour
         OnChanged?.Invoke();
         OnMessage?.Invoke("황금 하트 획득! 쓰러질 때 한 번 살려 줘요");
         OnSpent?.Invoke(5);
+    }
+
+    public void TryUpgradeArmor()
+    {
+        var player = PlayerController.Instance;
+        if (!CanAct()) return;
+        if (ArmorMaxed) { OnMessage?.Invoke("방어구가 최대 레벨이에요"); return; }
+        if (!Spend(ArmorCost)) return;
+        ArmorLevel++;
+        if (player != null) HitEffect.Spawn(player.transform.position, 1.2f, new Color(0.55f, 0.75f, 1f));
+        OnChanged?.Invoke();
+        OnMessage?.Invoke("방어구 Lv." + ArmorLevel + "  (받는 피해 -" + Mathf.RoundToInt((1f - ArmorMultiplier) * 100f) + "%)");
+        OnSpent?.Invoke(6);
     }
 
     // 플레이어 체력이 0이 되는 순간 Health가 부름. 황금 하트가 있으면 하나 깨고 살려 줌
