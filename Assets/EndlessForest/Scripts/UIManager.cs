@@ -48,6 +48,7 @@ public class UIManager : MonoBehaviour
 
     public void ShowCharacterSelect(HeroData[] heroes)
     {
+        AudioManager.Music(MusicTrack.Menu);
         selectPanel.SetActive(true);
         HideBossBar();
         hudPanel.SetActive(false);

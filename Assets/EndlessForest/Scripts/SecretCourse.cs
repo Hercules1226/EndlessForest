@@ -90,6 +90,7 @@ public class SecretCourse : MonoBehaviour
         }
 
         Restart();
+        AudioManager.Music(MusicTrack.Secret);
         ShowCenter("<color=#FFD640>비밀 코스 발견!</color>\n<size=34>깃발을 지나 트로피까지 가 보세요</size>", 3f);
     }
 
@@ -230,6 +231,7 @@ public class SecretCourse : MonoBehaviour
         {
             vy = JumpSpeed;
             jumpBuffer = coyote = 0f;
+            AudioManager.Play(Sfx.Jump);
             padBoost = false;
             riding = null;
         }
@@ -250,6 +252,7 @@ public class SecretCourse : MonoBehaviour
             {
                 vy = PadSpeed;
                 padBoost = true;
+                AudioManager.Play(Sfx.Pad);
                 riding.tr.localScale = new Vector3(riding.tr.localScale.x, 0.2f, riding.tr.localScale.z);
                 riding = null;
             }
@@ -289,6 +292,7 @@ public class SecretCourse : MonoBehaviour
             c.reached = true;
             c.flag.sharedMaterial = Mat(new Color(0.35f, 0.85f, 0.35f));
             spawnPoint = c.spawn;
+            AudioManager.Play(Sfx.Checkpoint, 1f, 0f);
             ShowCenter("체크포인트 " + (i + 1) + "!", 1.2f);
         }
 
@@ -298,6 +302,7 @@ public class SecretCourse : MonoBehaviour
     void Die()
     {
         falls++;
+        AudioManager.Play(Sfx.Fall);
         CameraFollow.Shake(0.35f, 0.25f);
         Respawn();
         string[] lines = { "앗!", "으악!", "다시!", "괜찮아요, 아무도 못 봤어요", "숲보다 하늘이 더 무섭네요" };
@@ -318,6 +323,7 @@ public class SecretCourse : MonoBehaviour
     void Clear()
     {
         cleared = true;
+        AudioManager.Play(Sfx.Clear, 1f, 0f);
         float best = PlayerPrefs.GetFloat(BestKey, 0f);
         bool record = best <= 0f || runTime < best;
         if (record) { PlayerPrefs.SetFloat(BestKey, runTime); PlayerPrefs.Save(); best = runTime; }

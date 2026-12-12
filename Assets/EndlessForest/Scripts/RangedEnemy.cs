@@ -104,6 +104,7 @@ public class RangedEnemy : MonoBehaviour
         if (projectilePrefab == null) return;
         float scale = transform.localScale.y;
         Vector3 spawnPos = transform.position + Vector3.up * muzzleHeight * scale + dir * 0.6f * scale;
+        AudioManager.Play(Sfx.EnemyShoot, 0.7f, 0.1f);
         GameObject go = Instantiate(projectilePrefab, spawnPos, Quaternion.LookRotation(dir));
         float damage = enemy.Data != null ? enemy.ContactDamage : 10f;
         go.GetComponent<EnemyProjectile>().Launch(dir, projectileRange, damage, projectileSpeed,

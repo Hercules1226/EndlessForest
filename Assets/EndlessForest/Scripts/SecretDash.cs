@@ -81,6 +81,7 @@ public class SecretDash : MonoBehaviour
 
         attempts = 0;
         Restart();
+        AudioManager.Music(MusicTrack.Secret);
         readyTimer = 1.2f;   // 들어오자마자 클릭이 점프로 먹히지 않도록 잠깐 대기
         ShowCenter("<color=#FF7AD9>비밀 큐브 러너!</color>\n<size=34>점프만으로 결승선까지 가 보세요</size>", 2f);
     }
@@ -198,6 +199,7 @@ public class SecretDash : MonoBehaviour
             vy = JumpSpeed;
             grounded = false;
             jumpBuffer = 0f;
+            AudioManager.Play(Sfx.Jump);
         }
 
         float prevBottom = pos.y - Half, prevTop = pos.y + Half;
@@ -242,6 +244,7 @@ public class SecretDash : MonoBehaviour
                     vy = PadSpeed;      // 점프대는 닿기만 하면 튀어 오름
                     grounded = false;
                     t.used = true;
+                    AudioManager.Play(Sfx.Pad);
                     Burst(t.tr.position, new Color(1f, 0.85f, 0.2f), 8, 4f);
                     break;
                 case Kind.Orb:
@@ -251,6 +254,7 @@ public class SecretDash : MonoBehaviour
                     jumpBuffer = 0f;
                     t.used = true;
                     t.tr.gameObject.SetActive(false);
+                    AudioManager.Play(Sfx.Orb);
                     Burst(t.tr.position, new Color(1f, 0.45f, 0.85f), 10, 5f);
                     break;
                 case Kind.ShipPortal:
@@ -259,6 +263,7 @@ public class SecretDash : MonoBehaviour
                     t.used = true;
                     if (toShip == shipMode) break;
                     SetShip(toShip);
+                    AudioManager.Play(Sfx.Portal, 1f, 0f);
                     vy = toShip ? Mathf.Clamp(vy, -ShipMaxVy, ShipMaxVy) : Mathf.Min(vy, 0f);
                     spin = 0f;
                     Burst(W(pos.x, pos.y), toShip ? new Color(0.4f, 1f, 0.5f) : new Color(0.3f, 0.9f, 1f), 14, 6f);
@@ -295,6 +300,7 @@ public class SecretDash : MonoBehaviour
         dead = true;
         deathTimer = DeathPause;
         cube.gameObject.SetActive(false);
+        AudioManager.Play(Sfx.Fall);
         Burst(W(pos.x, pos.y), new Color(0.3f, 0.9f, 1f), 24, 8f);
         CameraFollow.Shake(0.4f, 0.3f);
 
@@ -309,6 +315,7 @@ public class SecretDash : MonoBehaviour
     void Clear()
     {
         cleared = true;
+        AudioManager.Play(Sfx.Clear, 1f, 0f);
         PlayerPrefs.SetInt(BestKey, 100);
         PlayerPrefs.Save();
         ShowCenter("<color=#FFD640>클리어!</color>\n<size=36>시도 " + attempts + "번   기록 " + runTime.ToString("0.00") + "초</size>" +

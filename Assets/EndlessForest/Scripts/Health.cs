@@ -37,6 +37,7 @@ public class Health : MonoBehaviour
 
     public event Action<float, float> OnChanged; // (현재 체력, 최대 체력)
     public event Action OnDeath;
+    public event Action<float> OnDamaged;        // 실제로 피해를 받았을 때 (받은 양)
 
     // 마지막으로 실제 피해를 준 공격 (무적으로 막은 공격은 기록하지 않음)
     public DamageInfo LastHit { get; private set; }
@@ -78,6 +79,7 @@ public class Health : MonoBehaviour
         CurrentHp = Mathf.Max(0f, CurrentHp - amount);
         hitPunch = 1f;
         OnChanged?.Invoke(CurrentHp, maxHp);
+        if (amount > 0f) OnDamaged?.Invoke(amount);
         if (CurrentHp <= 0f)
         {
             if (DeathSaver != null && DeathSaver()) return; // 구원받음

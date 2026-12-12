@@ -96,6 +96,7 @@ public class Enemy : MonoBehaviour
             HitEffect.Spawn(transform.position, 0.9f, new Color(1f, 0.75f, 0.2f));
             DamagePopup.Spawn(transform.position + Vector3.up * (bodyHeight + 0.6f), damage, true);
         }
+        AudioManager.Play(critical ? Sfx.Crit : Sfx.Hit);
         Health.TakeDamage(damage);
     }
 
@@ -196,6 +197,7 @@ public class Enemy : MonoBehaviour
         GameManager.Instance.AddKill();
         GameManager.Instance.TryDropHeal(transform.position, Data != null ? Data.healDropChance : 0f);
         HitEffect.Spawn(transform.position, 1.1f, Color.white);
+        if (!IsBoss) AudioManager.Play(Sfx.EnemyDie);
         if (Animated) anim.Die();
         // 쓰러지는 애니메이션이 끝나면 서서히 투명해진 뒤 삭제
         FadeOut.Begin(gameObject, Animated ? deathDuration : 0f, fadeDuration);

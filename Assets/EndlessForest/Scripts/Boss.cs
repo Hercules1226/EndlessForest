@@ -74,6 +74,8 @@ public class Boss : MonoBehaviour
     {
         enemy.HoldMovement = false;
         HitEffect.Spawn(transform.position, 5f, new Color(1f, 0.85f, 0.3f));
+        AudioManager.Play(Sfx.BossDie, 1f, 0f);
+        AudioManager.Music(MusicTrack.Battle);
         // 보스 보상: 하트를 주변에 여러 개 떨어뜨림
         for (int i = 0; i < heartDrops; i++)
         {
@@ -111,6 +113,7 @@ public class Boss : MonoBehaviour
                     state = State.Charging;
                     stateTimer = chargeDuration;
                     chargeHit = false;
+                    AudioManager.Play(Sfx.BossCharge);
                     if (anim != null && anim.HasAnimator) anim.SetSpeed(1f);
                 }
                 break;
@@ -136,6 +139,7 @@ public class Boss : MonoBehaviour
                 {
                     if (anim != null && anim.HasAnimator) anim.Attack(1.5f);
                     HitEffect.Spawn(transform.position, slamRadius, new Color(1f, 0.9f, 0.6f));
+                    AudioManager.Play(Sfx.BossSlam);
                     if (toPlayer.magnitude <= slamRadius)
                         player.Health.TakeDamage(baseDamage * slamDamageMultiplier,
                             new DamageInfo(enemy.DisplayName, DamageKind.BossSlam, true));

@@ -42,6 +42,9 @@ public class GameManager : MonoBehaviour
         WaveManager.Instance.OnWaveStarted += ui.ShowWaveStarted;
         WaveManager.Instance.OnWaveCleared += ui.ShowWaveCleared;
         WaveManager.Instance.OnBossSpawned += ui.ShowBossBar;
+        WaveManager.Instance.OnWaveStarted += _ => AudioManager.Play(Sfx.WaveStart, 1f, 0f);
+        WaveManager.Instance.OnWaveCleared += (_, __) => AudioManager.Play(Sfx.WaveClear, 1f, 0f);
+        WaveManager.Instance.OnBossSpawned += _ => { AudioManager.Music(MusicTrack.Boss); AudioManager.Play(Sfx.BossRoar, 1f, 0f); };
         ui.ShowCharacterSelect(heroes);
     }
 
@@ -72,6 +75,7 @@ public class GameManager : MonoBehaviour
         player.Setup(hero);
         player.Health.OnChanged += ui.UpdateHp;
         player.Health.OnDeath += GameOver;
+        player.Health.OnDamaged += _ => AudioManager.Play(Sfx.PlayerHurt);
 
         ui.ShowHud(hero);
         ui.UpdateHp(player.Health.CurrentHp, player.Health.maxHp);
@@ -79,6 +83,7 @@ public class GameManager : MonoBehaviour
         ui.UpdateTime(0f);
 
         State = GameState.Playing;
+        AudioManager.Music(MusicTrack.Battle);
         WaveManager.Instance.Begin();
         easterEggs.OnRunStarted();
     }
@@ -136,6 +141,8 @@ public class GameManager : MonoBehaviour
     {
         State = GameState.GameOver;
         WaveManager.Instance.Stop();
+        AudioManager.Music(MusicTrack.None);
+        AudioManager.Play(Sfx.GameOver, 1f, 0f);
         StartCoroutine(ShowGameOverLater());
     }
 
@@ -147,6 +154,7 @@ public class GameManager : MonoBehaviour
         string cause = player != null ? DeathMessages.Cause(player.Health) : "";
         string quip = player != null ? DeathMessages.Quip(player.Health, wave, Kills, SurviveTime) : "";
         ui.ShowGameOver(wave, Kills, SurviveTime, cause, quip);
+        AudioManager.Music(MusicTrack.Menu);
     }
 
     void Cleanup()

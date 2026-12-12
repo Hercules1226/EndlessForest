@@ -51,6 +51,7 @@ public class HealthPickup : MonoBehaviour
     {
         if (HeartUpgrades.Instance != null) HeartUpgrades.Instance.AddHeart(hearts);
         HitEffect.Spawn(player.transform.position, 1f, new Color(1f, 0.4f, 0.5f));
+        AudioManager.Play(Sfx.Pickup);
         Destroy(gameObject);
     }
 }

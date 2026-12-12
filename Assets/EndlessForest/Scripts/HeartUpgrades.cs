@@ -241,6 +241,7 @@ public class HeartUpgrades : MonoBehaviour
         HitEffect.Spawn(pos, 2.2f, gold);
         HitEffect.Spawn(pos + Vector3.up * 0.8f, 1.4f, Color.white);
         CameraFollow.Shake(0.35f, 0.4f);
+        AudioManager.Play(Sfx.Revive, 1f, 0f);
 
         // 둘러싼 몬스터를 밀쳐내서 바로 다시 맞지 않게 함 (피해는 없음)
         if (reviveKnockbackRadius > 0f)
@@ -264,8 +265,9 @@ public class HeartUpgrades : MonoBehaviour
 
     bool Spend(int cost)
     {
-        if (Hearts < cost) { OnMessage?.Invoke("하트가 부족해요 (필요 " + cost + "개)"); return false; }
+        if (Hearts < cost) { OnMessage?.Invoke("하트가 부족해요 (필요 " + cost + "개)"); AudioManager.Play(Sfx.Denied, 1f, 0f); return false; }
         Hearts -= cost;
+        AudioManager.Play(Sfx.Upgrade, 1f, 0f);
         OnChanged?.Invoke();
         return true;
     }

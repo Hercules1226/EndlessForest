@@ -122,6 +122,7 @@ public class PlayerController : MonoBehaviour
         attackBuffer = 0f;      // 대시 전에 눌러 둔 공격 선입력은 버림
         transform.rotation = Quaternion.LookRotation(dashDir);
         if (Data.dashInvincible) Health.Invulnerable = true;
+        AudioManager.Play(Sfx.Dash);
         if (Animated) anim.SetSpeed(1f);
     }
 
@@ -239,6 +240,7 @@ public class PlayerController : MonoBehaviour
 
         if (Data.attackType == AttackType.Melee)
         {
+            AudioManager.Play(Sfx.Swing);
             // 칼 모델이 있으면 실제 칼날 판정, 없으면 예전 부채꼴 판정
             if (weapon != null) weapon.Swing(transform, Data.damage, Data.knockbackForce, Data.attackActiveTime);
             else MeleeSlash(dir);
@@ -256,6 +258,7 @@ public class PlayerController : MonoBehaviour
 
         float damage = Data.damage * step.damageMultiplier;
         float knockback = Data.knockbackForce * step.knockbackMultiplier;
+        AudioManager.Play(Sfx.Swing, step.cameraShake > 0f ? 1.2f : 1f, 0.08f);
         if (weapon != null) weapon.Swing(transform, damage, knockback, step.activeTime, step.trailColor);
         else MeleeSlash(dir);
 
@@ -303,6 +306,7 @@ public class PlayerController : MonoBehaviour
             flat.y = 0f;
             distance = Mathf.Clamp(flat.magnitude, 1f, Data.attackRange);
         }
+        AudioManager.Play(Data.aoeRadius > 0f ? Sfx.Magic : Sfx.Arrow);
         GameObject go = Instantiate(Data.projectilePrefab, spawnPos, Quaternion.LookRotation(dir));
         go.GetComponent<Projectile>().Launch(dir, distance, Data.damage, Data.projectileSpeed, Data.aoeRadius, Data.knockbackForce, Data.themeColor, Data.pierceCount);
     }
