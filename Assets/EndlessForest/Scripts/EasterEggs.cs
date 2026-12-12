@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // 숨겨진 재미 요소 모음. GameManager가 자동으로 붙여 줌 (씬 수정 불필요)
 //   1) 게임 중 ↑↑↓↓←→←→ B A 입력 → 비밀 커맨드 배너 + 무지개 폭죽 (판마다 한 번, 능력치 변화 없음)
-//   2) 캐릭터 선택 화면 제목을 7번 클릭 → 제목이 잠깐 바뀜
+//   2) 캐릭터 선택 화면 제목을 7번 클릭 → 제목이 잠깐 바뀜, 14번 → 힌트, 21번 → 비밀 플랫포머 코스 (SecretCourse)
 //   3) 특별한 날(새해, 만우절, 할로윈, 크리스마스)에 게임을 시작하면 인사 배너
 //   ※ 사망 화면의 숫자·상황 이스터에그는 DeathMessages.Quip 참고
 public class EasterEggs : MonoBehaviour
@@ -35,7 +35,14 @@ public class EasterEggs : MonoBehaviour
     int titleClicks;
     float titleClickTimer;
 
-    void Awake() { gm = GetComponent<GameManager>(); }
+    SecretCourse secretCourse;
+
+    void Awake()
+    {
+        gm = GetComponent<GameManager>();
+        secretCourse = GetComponent<SecretCourse>();
+        if (secretCourse == null) secretCourse = gameObject.AddComponent<SecretCourse>();
+    }
 
     void Start() { HookSelectTitle(); }
 
@@ -96,7 +103,7 @@ public class EasterEggs : MonoBehaviour
         }
     }
 
-    // ---------- 2) 제목 7번 클릭 ----------
+    // ---------- 2) 제목 7번 / 14번 / 21번 클릭 ----------
     void HookSelectTitle()
     {
         if (gm == null || gm.ui == null || gm.ui.selectPanel == null) return;
@@ -115,15 +122,28 @@ public class EasterEggs : MonoBehaviour
     {
         titleClicks++;
         titleClickTimer = 1.5f;   // 1.5초 안에 이어서 눌러야 함
-        if (titleClicks < 7) return;
-        titleClicks = 0;
-        StopAllCoroutines();
-        StartCoroutine(TitleJoke());
+        if (titleClicks == 7)
+        {
+            StopAllCoroutines();
+            StartCoroutine(TitleJoke(TitleJokes[UnityEngine.Random.Range(0, TitleJokes.Length)]));
+        }
+        else if (titleClicks == 14)
+        {
+            StopAllCoroutines();
+            StartCoroutine(TitleJoke("숲속 엔드리스 서바이벌\n<size=40>...계속 누르면 뭔가 열릴지도?</size>"));
+        }
+        else if (titleClicks >= 21)
+        {
+            titleClicks = 0;
+            StopAllCoroutines();
+            selectTitle.text = selectTitleOriginal;
+            secretCourse.Enter();
+        }
     }
 
-    IEnumerator TitleJoke()
+    IEnumerator TitleJoke(string joke)
     {
-        selectTitle.text = TitleJokes[UnityEngine.Random.Range(0, TitleJokes.Length)];
+        selectTitle.text = joke;
         yield return new WaitForSecondsRealtime(2.5f);
         selectTitle.text = selectTitleOriginal;
     }
