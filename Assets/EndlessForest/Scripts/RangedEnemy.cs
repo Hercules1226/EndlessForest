@@ -105,7 +105,7 @@ public class RangedEnemy : MonoBehaviour
         float scale = transform.localScale.y;
         Vector3 spawnPos = transform.position + Vector3.up * muzzleHeight * scale + dir * 0.6f * scale;
         GameObject go = Instantiate(projectilePrefab, spawnPos, Quaternion.LookRotation(dir));
-        float damage = enemy.Data != null ? enemy.Data.contactDamage : 10f;
+        float damage = enemy.Data != null ? enemy.ContactDamage : 10f;
         go.GetComponent<EnemyProjectile>().Launch(dir, projectileRange, damage, projectileSpeed,
             new DamageInfo(enemy.DisplayName, DamageKind.Arrow, enemy.IsBoss));
     }

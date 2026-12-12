@@ -42,6 +42,27 @@ public class WaveDef
     }
 }
 
+// 레벨 난이도: 몬스터 체력·공격력·이동 속도에 곱하는 배율
+public static class LevelDifficulty
+{
+    public const int Easy = 0, Normal = 1, Hard = 2, Hell = 3;
+
+    public static readonly string[] Names = { "쉬움", "보통", "어려움", "지옥" };
+    static readonly float[] Hp = { 0.7f, 1f, 1.4f, 2f };
+    static readonly float[] Damage = { 0.6f, 1f, 1.3f, 1.7f };
+    static readonly float[] Speed = { 0.9f, 1f, 1.1f, 1.2f };
+
+    public static int Count => Names.Length;
+    public static int Clamp(int d) => Mathf.Clamp(d, 0, Count - 1);
+    public static string NameOf(int d) => Names[Clamp(d)];
+    public static float HpOf(int d) => Hp[Clamp(d)];
+    public static float DamageOf(int d) => Damage[Clamp(d)];
+    public static float SpeedOf(int d) => Speed[Clamp(d)];
+
+    public static string Describe(int d) =>
+        "체력 x" + HpOf(d).ToString("0.##") + " · 공격 x" + DamageOf(d).ToString("0.##") + " · 속도 x" + SpeedOf(d).ToString("0.##");
+}
+
 [Serializable]
 public class LevelData
 {
@@ -52,6 +73,7 @@ public class LevelData
     public string name;
     public string authorId;   // 만든 사람(기기) ID. 같은 사람만 덮어쓸 수 있음 (보안 규칙)
     public long updatedAt;
+    public int difficulty = LevelDifficulty.Normal;   // 예전에 저장된(이 항목이 없는) 레벨은 '보통'
     public List<WaveDef> waves = new List<WaveDef>();
 
     public LevelData Clone() => JsonUtility.FromJson<LevelData>(JsonUtility.ToJson(this)).Normalized();
@@ -60,6 +82,7 @@ public class LevelData
     public LevelData Normalized()
     {
         if (waves == null) waves = new List<WaveDef>();
+        difficulty = LevelDifficulty.Clamp(difficulty);
         for (int i = 0; i < waves.Count; i++)
         {
             if (waves[i] == null) waves[i] = new WaveDef();

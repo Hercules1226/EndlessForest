@@ -32,6 +32,8 @@ public class Enemy : MonoBehaviour
     // 넉백으로 밀리는 중이거나 경직 중인지 (원거리 몬스터가 조준을 끊을 때 씀)
     public bool IsStunned => knockVelocity.magnitude > stunSpeed || stunTimer > 0f;
     public float MoveSpeed => moveSpeed;
+    // 레벨 난이도까지 반영한 공격력 (접촉·화살·보스 패턴 모두 이 값을 기준으로 함)
+    public float ContactDamage => contactDamage;
     public string DisplayName => Data != null ? Data.displayName : (IsBoss ? "보스" : "몬스터");
 
     float moveSpeed;
@@ -58,11 +60,11 @@ public class Enemy : MonoBehaviour
     void OnEnable() { All.Add(this); }
     void OnDisable() { All.Remove(this); }
 
-    public void Setup(EnemyData data, float hpMultiplier, float speedMultiplier)
+    public void Setup(EnemyData data, float hpMultiplier, float speedMultiplier, float damageMultiplier = 1f)
     {
         Data = data;
         moveSpeed = data.moveSpeed * speedMultiplier;
-        contactDamage = data.contactDamage;
+        contactDamage = data.contactDamage * damageMultiplier;
         spawnTimer = spawnDuration;
         attackTimer = 0.5f;
         Health.Init(data.maxHp * hpMultiplier);

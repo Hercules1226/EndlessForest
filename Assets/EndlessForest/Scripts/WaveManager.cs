@@ -166,8 +166,11 @@ public class WaveManager : MonoBehaviour
         Spawn(data, AroundPlayer(player.transform.position, spawnRadius));
     }
 
-    float HpMultiplier => 1f + hpGrowthPerWave * GrowthWaves;
-    float SpeedMultiplier => Mathf.Min(maxSpeedMultiplier, 1f + speedGrowthPerWave * GrowthWaves);
+    // 커스텀 레벨의 난이도 (기본 모드는 '보통')
+    int Difficulty => CustomLevel != null ? CustomLevel.difficulty : LevelDifficulty.Normal;
+    float HpMultiplier => (1f + hpGrowthPerWave * GrowthWaves) * LevelDifficulty.HpOf(Difficulty);
+    float SpeedMultiplier => Mathf.Min(maxSpeedMultiplier, 1f + speedGrowthPerWave * GrowthWaves) * LevelDifficulty.SpeedOf(Difficulty);
+    float DamageMultiplier => LevelDifficulty.DamageOf(Difficulty);
 
     Vector3 AroundPlayer(Vector3 center, float radius)
     {
@@ -184,7 +187,7 @@ public class WaveManager : MonoBehaviour
         if (data == null || data.prefab == null) return null;
         GameObject go = Instantiate(data.prefab, pos, Quaternion.identity);
         var enemy = go.GetComponent<Enemy>();
-        enemy.Setup(data, HpMultiplier * extraHp, SpeedMultiplier);
+        enemy.Setup(data, HpMultiplier * extraHp, SpeedMultiplier, DamageMultiplier);
         return enemy;
     }
 
@@ -200,7 +203,7 @@ public class WaveManager : MonoBehaviour
         var b = boss.GetComponent<Boss>();
         if (b == null) b = boss.gameObject.AddComponent<Boss>();
         b.ArenaHalfSize = arenaHalfSize;
-        b.Setup(bossData.contactDamage);
+        b.Setup(boss.ContactDamage);
         HitEffect.Spawn(boss.transform.position, 4f, new Color(0.6f, 0.2f, 0.9f));
         OnBossSpawned?.Invoke(boss);
     }

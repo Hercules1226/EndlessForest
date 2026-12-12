@@ -13,6 +13,9 @@
       "$levelId": {
         ".write": "!data.exists() || (newData.exists() && data.child('authorId').val() === newData.child('authorId').val())",
         ".validate": "newData.hasChildren(['name', 'authorId', 'updatedAt', 'waves']) && newData.child('name').isString() && newData.child('name').val() === $levelId && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20 && newData.child('authorId').isString() && newData.child('updatedAt').isNumber()",
+        "difficulty": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        },
         "waves": {
           "$wave": {
             "spawns": {

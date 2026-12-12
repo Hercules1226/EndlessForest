@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 레벨 에디터
 // - 캐릭터 선택 화면 왼쪽 위 [레벨 에디터] 버튼으로 열기
-// - 웨이브를 추가/복제/삭제하고, 웨이브마다 어떤 몬스터가 몇 마리 나올지 정함
+// - 난이도(쉬움/보통/어려움/지옥)를 고르고, 웨이브를 추가/복제/삭제하고, 웨이브마다 어떤 몬스터가 몇 마리 나올지 정함
 // - [Firebase에 저장] / [불러오기]로 /levels/{레벨 이름}에 저장·조회
 // - [이 레벨로 플레이]를 누르면 다음 판부터 그 레벨로 진행 (선택 화면의 [기본으로]로 되돌림)
 // UI는 실행 시 코드로 만든다 (씬에 따로 배치할 필요 없음)
@@ -14,7 +14,7 @@ public class LevelEditorUI : MonoBehaviour
     public UIManager ui;
 
     const float CardWidth = 1200f, CardHeight = 940f;
-    const float RowsTop = -330f, RowsArea = 420f;
+    const float RowsTop = -410f, RowsArea = 340f;
     const int ListPageSize = 8;
 
     class EnemyRow { public EnemyData data; public InputField input; }
@@ -23,10 +23,11 @@ public class LevelEditorUI : MonoBehaviour
     GameObject root, listPanel, resetLevelButton;
     RectTransform card;
     InputField nameInput;
-    Text waveText, statusText, currentLevelText, listStatus, listPageText;
+    Text waveText, difficultyText, statusText, currentLevelText, listStatus, listPageText;
     Button prevWave, nextWave, deleteWave, addWave, duplicateWave, saveButton, listPrev, listNext;
     readonly List<EnemyRow> enemyRows = new List<EnemyRow>();
     readonly List<Button> listButtons = new List<Button>();
+    readonly List<Button> difficultyButtons = new List<Button>();
 
     LevelData editing;
     int waveIndex;
@@ -132,6 +133,12 @@ public class LevelEditorUI : MonoBehaviour
         RefreshAll();
     }
 
+    void SetDifficulty(int d)
+    {
+        editing.difficulty = LevelDifficulty.Clamp(d);
+        RefreshAll();
+    }
+
     void NewLevel()
     {
         editing = MakeNewLevel();
@@ -164,7 +171,7 @@ public class LevelEditorUI : MonoBehaviour
             editing.updatedAt = toSave.updatedAt;
             // 지금 고른 레벨을 저장했으면 플레이할 레벨에도 반영
             if (Waves.CustomLevel != null && Waves.CustomLevel.name == editing.name) Waves.SetCustomLevel(editing);
-            SetStatus("'" + UiKit.Clean(editing.name, LevelData.MaxNameLength) + "' 저장 완료! (웨이브 " + editing.waves.Count + "개)", UiKit.OkText);
+            SetStatus("'" + UiKit.Clean(editing.name, LevelData.MaxNameLength) + "' 저장 완료! (" + LevelDifficulty.NameOf(editing.difficulty) + " · 웨이브 " + editing.waves.Count + "개)", UiKit.OkText);
         }));
     }
 
@@ -269,6 +276,15 @@ public class LevelEditorUI : MonoBehaviour
         deleteWave.interactable = editing.waves.Count > 1;
         addWave.interactable = duplicateWave.interactable = editing.waves.Count < LevelData.MaxWaves;
         foreach (var row in enemyRows) row.input.text = wave.CountOf(row.data.name).ToString();
+
+        int diff = LevelDifficulty.Clamp(editing.difficulty);
+        for (int i = 0; i < difficultyButtons.Count; i++)
+        {
+            bool selected = i == diff;
+            difficultyButtons[i].image.color = selected ? UiKit.GoldColor : UiKit.NeutralColor;
+            UiKit.LabelOf(difficultyButtons[i]).fontStyle = selected ? FontStyle.Bold : FontStyle.Normal;
+        }
+        difficultyText.text = LevelDifficulty.Describe(diff);
     }
 
     void SetStatus(string text, Color color)
@@ -289,7 +305,7 @@ public class LevelEditorUI : MonoBehaviour
         LevelData level = Waves.CustomLevel;
         currentLevelText.text = level == null
             ? "레벨: <color=#FFC85C>기본 (무한 모드)</color>"
-            : "레벨: <color=#FFC85C>" + UiKit.Clean(level.name, LevelData.MaxNameLength) + "</color>  <size=20>(웨이브 " + level.waves.Count + "개)</size>";
+            : "레벨: <color=#FFC85C>" + UiKit.Clean(level.name, LevelData.MaxNameLength) + "</color>  <size=20>(" + LevelDifficulty.NameOf(level.difficulty) + " · 웨이브 " + level.waves.Count + "개)</size>";
         resetLevelButton.SetActive(level != null);
     }
 
@@ -321,26 +337,39 @@ public class LevelEditorUI : MonoBehaviour
         Button loadButton = UiKit.Button("LoadButton", card, font, "불러오기", UiKit.GreenColor, OpenList, 28);
         UiKit.Place((RectTransform)loadButton.transform, Top, new Vector2(450f, -140f), new Vector2(180f, 64f));
 
+        // 난이도
+        Text diffLabel = UiKit.Text("DifficultyLabel", card, font, "난이도", 30, UiKit.SubColor, TextAnchor.MiddleLeft);
+        UiKit.Place(diffLabel.rectTransform, Top, new Vector2(-500f, -225f), new Vector2(120f, 64f));
+        for (int i = 0; i < LevelDifficulty.Count; i++)
+        {
+            int d = i;
+            Button b = UiKit.Button("Difficulty" + i, card, font, LevelDifficulty.NameOf(i), UiKit.NeutralColor, () => SetDifficulty(d), 26);
+            UiKit.Place((RectTransform)b.transform, Top, new Vector2(-340f + i * 140f, -225f), new Vector2(130f, 60f));
+            difficultyButtons.Add(b);
+        }
+        difficultyText = UiKit.Text("DifficultyInfo", card, font, "", 24, UiKit.SubColor, TextAnchor.MiddleCenter);
+        UiKit.Place(difficultyText.rectTransform, Top, new Vector2(380f, -225f), new Vector2(380f, 60f));
+
         // 웨이브 이동/추가/복제/삭제
         prevWave = UiKit.Button("PrevWave", card, font, "이전", UiKit.NeutralColor, () => GoWave(-1), 28);
-        UiKit.Place((RectTransform)prevWave.transform, Top, new Vector2(-510f, -230f), new Vector2(120f, 64f));
+        UiKit.Place((RectTransform)prevWave.transform, Top, new Vector2(-510f, -310f), new Vector2(120f, 64f));
         waveText = UiKit.Text("WaveText", card, font, "", 34, UiKit.TitleColor, TextAnchor.MiddleCenter);
-        UiKit.Place(waveText.rectTransform, Top, new Vector2(-270f, -230f), new Vector2(340f, 64f));
+        UiKit.Place(waveText.rectTransform, Top, new Vector2(-270f, -310f), new Vector2(340f, 64f));
         waveText.fontStyle = FontStyle.Bold;
         nextWave = UiKit.Button("NextWave", card, font, "다음", UiKit.NeutralColor, () => GoWave(1), 28);
-        UiKit.Place((RectTransform)nextWave.transform, Top, new Vector2(-30f, -230f), new Vector2(120f, 64f));
+        UiKit.Place((RectTransform)nextWave.transform, Top, new Vector2(-30f, -310f), new Vector2(120f, 64f));
         addWave = UiKit.Button("AddWave", card, font, "+ 웨이브", UiKit.GreenColor, AddWave, 26);
-        UiKit.Place((RectTransform)addWave.transform, Top, new Vector2(170f, -230f), new Vector2(170f, 64f));
+        UiKit.Place((RectTransform)addWave.transform, Top, new Vector2(170f, -310f), new Vector2(170f, 64f));
         duplicateWave = UiKit.Button("DuplicateWave", card, font, "복제", UiKit.GreenColor, DuplicateWave, 26);
-        UiKit.Place((RectTransform)duplicateWave.transform, Top, new Vector2(345f, -230f), new Vector2(150f, 64f));
+        UiKit.Place((RectTransform)duplicateWave.transform, Top, new Vector2(345f, -310f), new Vector2(150f, 64f));
         deleteWave = UiKit.Button("DeleteWave", card, font, "삭제", UiKit.RedColor, DeleteWave, 26);
-        UiKit.Place((RectTransform)deleteWave.transform, Top, new Vector2(510f, -230f), new Vector2(150f, 64f));
+        UiKit.Place((RectTransform)deleteWave.transform, Top, new Vector2(510f, -310f), new Vector2(150f, 64f));
 
         // 몬스터별 수
         Text h1 = UiKit.Text("HeaderEnemy", card, font, "몬스터", 24, UiKit.SubColor, TextAnchor.MiddleLeft);
-        UiKit.Place(h1.rectTransform, Top, new Vector2(-330f, -300f), new Vector2(460f, 30f));
+        UiKit.Place(h1.rectTransform, Top, new Vector2(-330f, -380f), new Vector2(460f, 30f));
         Text h2 = UiKit.Text("HeaderCount", card, font, "나올 수", 24, UiKit.SubColor, TextAnchor.MiddleCenter);
-        UiKit.Place(h2.rectTransform, Top, new Vector2(330f, -300f), new Vector2(200f, 30f));
+        UiKit.Place(h2.rectTransform, Top, new Vector2(330f, -380f), new Vector2(200f, 30f));
 
         List<EnemyData> types = Waves.enemyTypes;
         float rowH = types.Count > 0 ? Mathf.Min(90f, RowsArea / types.Count) : 90f;
