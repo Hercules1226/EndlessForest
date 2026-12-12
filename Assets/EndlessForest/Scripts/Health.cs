@@ -1,6 +1,24 @@
 ﻿using System;
 using UnityEngine;
 
+// 어떤 방식으로 맞았는지 (사망 메시지에 씀)
+public enum DamageKind { Unknown, Contact, Arrow, BossCharge, BossSlam }
+
+// 누가, 어떻게 때렸는지
+public struct DamageInfo
+{
+    public string attacker;   // 때린 몬스터 이름 (EnemyData.displayName)
+    public DamageKind kind;
+    public bool fromBoss;
+
+    public DamageInfo(string attacker, DamageKind kind, bool fromBoss = false)
+    {
+        this.attacker = attacker;
+        this.kind = kind;
+        this.fromBoss = fromBoss;
+    }
+}
+
 // 플레이어와 몬스터가 함께 쓰는 체력 컴포넌트
 public class Health : MonoBehaviour
 {
@@ -16,6 +34,11 @@ public class Health : MonoBehaviour
 
     public event Action<float, float> OnChanged; // (현재 체력, 최대 체력)
     public event Action OnDeath;
+
+    // 마지막으로 실제 피해를 준 공격 (무적으로 막은 공격은 기록하지 않음)
+    public DamageInfo LastHit { get; private set; }
+    public float LastHitAmount { get; private set; }
+    public float LastHitHpBefore { get; private set; }
 
     Transform model;
     Vector3 modelBaseScale = Vector3.one;
@@ -35,12 +58,19 @@ public class Health : MonoBehaviour
         CurrentHp = hp;
         IsDead = false;
         invulnTimer = 0f;
+        LastHit = default;
+        LastHitAmount = LastHitHpBefore = 0f;
         OnChanged?.Invoke(CurrentHp, maxHp);
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount) => TakeDamage(amount, default);
+
+    public void TakeDamage(float amount, DamageInfo info)
     {
         if (IsDead || IsInvulnerable) return;
+        LastHit = info;
+        LastHitAmount = amount;
+        LastHitHpBefore = CurrentHp;
         CurrentHp = Mathf.Max(0f, CurrentHp - amount);
         hitPunch = 1f;
         OnChanged?.Invoke(CurrentHp, maxHp);

@@ -162,12 +162,34 @@ public class UIManager : MonoBehaviour
         ShowBanner("웨이브 " + wave + " 클리어!  " + breakTime.ToString("0") + "초 후 다음 웨이브", breakTime);
     }
 
-    public void ShowGameOver(int wave, int kills, float seconds)
+    public void ShowGameOver(int wave, int kills, float seconds, string deathCause = "", string quip = "")
     {
         gameOverPanel.SetActive(true);
         HideBossBar();
+        if (deathCauseText == null) BuildDeathCauseText();
+        deathCauseText.text = deathCause;
+        deathCauseText.gameObject.SetActive(!string.IsNullOrEmpty(deathCause));
+
         resultText.text = "웨이브 " + wave + "까지 버텼어요\n처치 " + kills + "마리   생존 " + FormatTime(seconds);
+        if (!string.IsNullOrEmpty(quip)) resultText.text += "\n<size=26><color=#7A705C><i>" + quip + "</i></color></size>";
         if (leaderboard != null) leaderboard.ShowResult(heroNameText.text, wave, kills, seconds);
+    }
+
+    // 게임 오버 카드의 제목("쓰러졌습니다")과 결과 사이에 사망 원인을 띄우는 글자 (코드로 만듦)
+    Text deathCauseText;
+
+    void BuildDeathCauseText()
+    {
+        Transform parent = resultText.transform.parent;
+        deathCauseText = UiKit.Text("DeathCause", parent, resultText.font, "", 30, UiKit.ErrorText, TextAnchor.MiddleCenter);
+        deathCauseText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        deathCauseText.resizeTextForBestFit = true;
+        deathCauseText.resizeTextMinSize = 20;
+        deathCauseText.resizeTextMaxSize = 30;
+        // 결과 글자 바로 위에 배치
+        var r = resultText.rectTransform;
+        UiKit.Place(deathCauseText.rectTransform, r.anchorMin,
+            r.anchoredPosition + new Vector2(0f, r.sizeDelta.y / 2f + 28f), new Vector2(r.sizeDelta.x, 52f));
     }
 
     static string FormatTime(float seconds)
@@ -176,7 +198,7 @@ public class UIManager : MonoBehaviour
         return (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
     }
 
-    void ShowBanner(string text, float duration)
+    public void ShowBanner(string text, float duration)
     {
         bannerText.text = text;
         bannerText.gameObject.SetActive(true);

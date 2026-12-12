@@ -124,7 +124,8 @@ public class Boss : MonoBehaviour
                 {
                     chargeHit = true;
                     if (anim != null && anim.HasAnimator) anim.Attack(1.2f);
-                    player.Health.TakeDamage(baseDamage * chargeDamageMultiplier);
+                    player.Health.TakeDamage(baseDamage * chargeDamageMultiplier,
+                        new DamageInfo(enemy.DisplayName, DamageKind.BossCharge, true));
                 }
                 if ((stateTimer -= Time.deltaTime) <= 0f) EndSkill();
                 break;
@@ -135,7 +136,9 @@ public class Boss : MonoBehaviour
                 {
                     if (anim != null && anim.HasAnimator) anim.Attack(1.5f);
                     HitEffect.Spawn(transform.position, slamRadius, new Color(1f, 0.9f, 0.6f));
-                    if (toPlayer.magnitude <= slamRadius) player.Health.TakeDamage(baseDamage * slamDamageMultiplier);
+                    if (toPlayer.magnitude <= slamRadius)
+                        player.Health.TakeDamage(baseDamage * slamDamageMultiplier,
+                            new DamageInfo(enemy.DisplayName, DamageKind.BossSlam, true));
                     EndSkill();
                 }
                 break;

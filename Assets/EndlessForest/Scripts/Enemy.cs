@@ -32,6 +32,7 @@ public class Enemy : MonoBehaviour
     // 넉백으로 밀리는 중이거나 경직 중인지 (원거리 몬스터가 조준을 끊을 때 씀)
     public bool IsStunned => knockVelocity.magnitude > stunSpeed || stunTimer > 0f;
     public float MoveSpeed => moveSpeed;
+    public string DisplayName => Data != null ? Data.displayName : (IsBoss ? "보스" : "몬스터");
 
     float moveSpeed;
     float contactDamage;
@@ -169,7 +170,7 @@ public class Enemy : MonoBehaviour
         if (!stunned && distance < contactRange && attackTimer <= 0f)
         {
             if (Animated) anim.Attack(1.2f);
-            player.Health.TakeDamage(contactDamage);
+            player.Health.TakeDamage(contactDamage, new DamageInfo(DisplayName, DamageKind.Contact, IsBoss));
             attackTimer = 1f;
         }
     }

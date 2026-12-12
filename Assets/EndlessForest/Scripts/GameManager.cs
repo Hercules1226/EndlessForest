@@ -28,7 +28,14 @@ public class GameManager : MonoBehaviour
     HeroData currentHero;
     PlayerController player;
 
-    void Awake() { Instance = this; }
+    EasterEggs easterEggs;
+
+    void Awake()
+    {
+        Instance = this;
+        easterEggs = GetComponent<EasterEggs>();
+        if (easterEggs == null) easterEggs = gameObject.AddComponent<EasterEggs>();
+    }
 
     void Start()
     {
@@ -73,6 +80,7 @@ public class GameManager : MonoBehaviour
 
         State = GameState.Playing;
         WaveManager.Instance.Begin();
+        easterEggs.OnRunStarted();
     }
 
     void Update()
@@ -135,7 +143,10 @@ public class GameManager : MonoBehaviour
     IEnumerator ShowGameOverLater()
     {
         yield return new WaitForSeconds(gameOverDelay);
-        ui.ShowGameOver(WaveManager.Instance.Wave, Kills, SurviveTime);
+        int wave = WaveManager.Instance.Wave;
+        string cause = player != null ? DeathMessages.Cause(player.Health) : "";
+        string quip = player != null ? DeathMessages.Quip(player.Health, wave, Kills, SurviveTime) : "";
+        ui.ShowGameOver(wave, Kills, SurviveTime, cause, quip);
     }
 
     void Cleanup()

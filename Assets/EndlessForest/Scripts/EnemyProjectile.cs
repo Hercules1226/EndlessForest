@@ -11,9 +11,11 @@ public class EnemyProjectile : MonoBehaviour
     Vector3 direction;
     float remaining, damage, speed;
     bool launched;
+    DamageInfo source;
 
-    public void Launch(Vector3 direction, float maxDistance, float damage, float speed)
+    public void Launch(Vector3 direction, float maxDistance, float damage, float speed, DamageInfo source = default)
     {
+        this.source = source;
         direction.y = 0f;
         this.direction = direction.normalized;
         remaining = maxDistance;
@@ -38,7 +40,7 @@ public class EnemyProjectile : MonoBehaviour
             d.y = 0f;
             if (d.magnitude <= hitRadius + playerRadius)
             {
-                player.Health.TakeDamage(damage);
+                player.Health.TakeDamage(damage, source);
                 HitEffect.Spawn(transform.position, 0.6f, hitColor);
                 Destroy(gameObject);
                 return;
