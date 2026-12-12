@@ -8,6 +8,7 @@ using UnityEngine.UI;
 // 숨겨진 재미 요소 모음. GameManager가 자동으로 붙여 줌 (씬 수정 불필요)
 //   1) 게임 중 ↑↑↓↓←→←→ B A 입력 → 비밀 커맨드 배너 + 무지개 폭죽 (판마다 한 번, 능력치 변화 없음)
 //   2) 캐릭터 선택 화면 제목을 7번 클릭 → 제목이 잠깐 바뀜, 14번 → 힌트, 21번 → 비밀 플랫포머 코스 (SecretCourse)
+//   2-1) 캐릭터 선택 화면 아래 조작법 글자를 7번 클릭 → 비밀 큐브 러너 (SecretDash)
 //   3) 특별한 날(새해, 만우절, 할로윈, 크리스마스)에 게임을 시작하면 인사 배너
 //   ※ 사망 화면의 숫자·상황 이스터에그는 DeathMessages.Quip 참고
 public class EasterEggs : MonoBehaviour
@@ -36,15 +37,24 @@ public class EasterEggs : MonoBehaviour
     float titleClickTimer;
 
     SecretCourse secretCourse;
+    SecretDash secretDash;
+    int controlsClicks;
+    float controlsClickTimer;
 
     void Awake()
     {
         gm = GetComponent<GameManager>();
         secretCourse = GetComponent<SecretCourse>();
         if (secretCourse == null) secretCourse = gameObject.AddComponent<SecretCourse>();
+        secretDash = GetComponent<SecretDash>();
+        if (secretDash == null) secretDash = gameObject.AddComponent<SecretDash>();
     }
 
-    void Start() { HookSelectTitle(); }
+    void Start()
+    {
+        HookSelectTitle();
+        HookControls();
+    }
 
     // GameManager.StartGame에서 호출
     public void OnRunStarted()
@@ -62,6 +72,7 @@ public class EasterEggs : MonoBehaviour
     void Update()
     {
         if (titleClickTimer > 0f && (titleClickTimer -= Time.unscaledDeltaTime) <= 0f) titleClicks = 0;
+        if (controlsClickTimer > 0f && (controlsClickTimer -= Time.unscaledDeltaTime) <= 0f) controlsClicks = 0;
         CheckKonami();
     }
 
@@ -137,8 +148,31 @@ public class EasterEggs : MonoBehaviour
             titleClicks = 0;
             StopAllCoroutines();
             selectTitle.text = selectTitleOriginal;
-            secretCourse.Enter();
+            if (!secretDash.IsActive) secretCourse.Enter();
         }
+    }
+
+    // ---------- 2-1) 조작법 글자 7번 클릭 → 비밀 큐브 러너 ----------
+    void HookControls()
+    {
+        if (gm == null || gm.ui == null || gm.ui.selectPanel == null) return;
+        Transform t = gm.ui.selectPanel.transform.Find("Controls");
+        if (t == null || !t.TryGetComponent(out Text controls)) return;
+        controls.raycastTarget = true;
+
+        var trigger = t.gameObject.AddComponent<EventTrigger>();
+        var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+        entry.callback.AddListener(_ => OnControlsClicked());
+        trigger.triggers.Add(entry);
+    }
+
+    void OnControlsClicked()
+    {
+        controlsClicks++;
+        controlsClickTimer = 1.5f;   // 1.5초 안에 이어서 눌러야 함
+        if (controlsClicks < 7) return;
+        controlsClicks = 0;
+        if (!secretCourse.IsActive) secretDash.Enter();
     }
 
     IEnumerator TitleJoke(string joke)
